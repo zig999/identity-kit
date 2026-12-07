@@ -108,7 +108,10 @@ const tokenFor = (scope: string) =>
     createClientCredentialsTokenSource({ tokenEndpointUrl, clientId, clientSecret, scope }),
     { now: () => new Date() },
   );
-const sources = new Map([['profile-a-module', tokenFor('profile-a-module')]]);
+const sources = new Map(
+  ['profile-a-module', 'profile-b-module'].map((scope) => [scope, tokenFor(scope)] as const),
+);
+const result = await sources.get('profile-a-module')?.obtainAccessToken();
 ```
 
 - O que o token diz (`sub`, papéis, direitos) é o que o emissor decide para aquele escopo. O kit repassa o `scope` sem interpretá-lo e não conhece nomes de perfis nem de módulos. Quem escolhe o escopo é o módulo.

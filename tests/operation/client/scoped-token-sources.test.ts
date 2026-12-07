@@ -54,10 +54,15 @@ describe('two cached token sources with different scopes against the same endpoi
   it('each keep the token of their own scope, with one request per scope', async () => {
     const { standIn, sources } = await setup();
 
-    const handed = [await tokenOf(sources.a), await tokenOf(sources.b), await tokenOf(sources.a)];
+    const handed = [
+      await tokenOf(sources.a),
+      await tokenOf(sources.b),
+      await tokenOf(sources.a),
+      await tokenOf(sources.b),
+    ];
 
     expect({ handed, scopes: scopesRequested(standIn) }).toEqual({
-      handed: ['token-a', 'token-b', 'token-a'],
+      handed: ['token-a', 'token-b', 'token-a', 'token-b'],
       scopes: ['profile-a-module', 'profile-b-module'],
     });
   });
