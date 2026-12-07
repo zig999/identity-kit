@@ -58,6 +58,7 @@ Na dúvida, não pertence. Pare e pergunte.
 - Obter o token por client credentials (RFC 6749, seção 4.4), com cliente e segredo em Basic.
 - Manter o token em cache e renová-lo antes do vencimento, sem duas obtenções simultâneas.
 - Esquecer o token que o módulo de destino recusou.
+- `scope` e `audience` selecionam a identidade pedida ao emissor. O kit os repassa sem interpretar; cada fonte tem um só par.
 - Tratar toda falha como **token não obtido**, nunca como exceção para o módulo.
 
 ### 3.3 Teste (`identity-kit/testing`)
@@ -121,7 +122,7 @@ Estas regras valem mesmo dentro de um único pacote:
 
 - **Formato comum das claims.** Hoje o catálogo usa `accessRights` por recurso e `predefinedFilters`; o productorder usa só `roles`; o partymgmt não usa nenhuma. Até decidir, o kit segue o formato do catálogo e recebe a lista de recursos de cada módulo.
 - **Emissor obrigatório.** A verificação do `iss` é nova em relação ao catálogo. Confirmar que todos os emissores em uso a trazem.
-- **Token do usuário ou token do módulo** nas chamadas entre módulos: o kit só obtém o token do módulo (client credentials). Repasse do token do usuário e troca de token (RFC 8693) ficam fora até haver decisão.
+- **Token do usuário ou token do módulo** nas chamadas entre módulos: o kit só obtém o token do módulo (client credentials). Repasse do token do usuário e troca de token (RFC 8693) ficam fora até haver decisão. O BFF usa o cliente de client credentials com escopo por perfil e módulo, no laboratório; isso é só registro de uso, e a troca de token por usuário continua fora até haver decisão.
 - **Adaptador Fastify.** Entra só se mais de um módulo usar o mesmo hook.
 - **Eventos publicados (hub).** Como autenticar quem os recebe: token do publicador, assinatura do corpo ou outro mecanismo.
 - **Pessoa ou serviço.** Como o kit distingue um token de usuário de um token de módulo (`azp`, `sub` ou outra claim). O kit não expõe essa distinção até haver decisão.

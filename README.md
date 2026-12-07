@@ -98,6 +98,23 @@ tokens.reportAccessTokenRefused(result.accessToken);
 
 Toda falha vira `{ obtained: false }`; nada é lançado e nada é escrito em log. O token fica em cache até 30 segundos antes do vencimento.
 
+### Uma identidade por fonte (`scope` e `audience`)
+
+`scope` e `audience` são opções por instância: cada fonte pede ao emissor uma só identidade. Para identidades diferentes contra o mesmo emissor, crie uma fonte por identidade, cada uma com o próprio `createCachingTokenSource`. As fontes não compartilham cache, e recusar o token de uma não afeta as outras.
+
+```ts
+const tokenFor = (scope: string) =>
+  createCachingTokenSource(
+    createClientCredentialsTokenSource({ tokenEndpointUrl, clientId, clientSecret, scope }),
+    { now: () => new Date() },
+  );
+const sources = new Map([['profile-a-module', tokenFor('profile-a-module')]]);
+```
+
+- O que o token diz (`sub`, papéis, direitos) é o que o emissor decide para aquele escopo. O kit repassa o `scope` sem interpretá-lo e não conhece nomes de perfis nem de módulos. Quem escolhe o escopo é o módulo.
+- O token de client credentials identifica o **serviço ou a identidade configurada**, não uma pessoa. O kit não distingue token de pessoa e de serviço.
+- Falha não é guardada: cada demanda depois de uma falha pede ao emissor de novo. Token com `expires_in` ausente, ou menor ou igual à margem de 30 s, também não é guardado.
+
 ## Testar
 
 ```ts
